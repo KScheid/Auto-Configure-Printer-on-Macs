@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mac Onboarding Commands</title>
+  <style>
+    :root { --bg:#0b1020; --card:#121a33; --text:#e8ecff; --muted:#a9b2d6; --border:#253057; --btn:#2b3a77; --btn2:#1f2a55; }
+    body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width: 900px; margin: 48px auto; padding: 0 18px; }
+    h1 { font-size: 28px; margin: 0 0 18px; }
+    p  { color: var(--muted); margin-top: 0; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin: 14px 0; }
+    .card h2 { font-size: 16px; margin: 0 0 10px; color: var(--muted); font-weight: 600; }
+    .codebox { position: relative; }
+    pre { margin:0; padding: 14px 14px 14px 14px; overflow:auto; background:#0a0f22; border:1px solid var(--border); border-radius: 12px; }
+    code { font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,monospace; font-size: 14px; }
+    .copy {
+      position:absolute; top:10px; right:10px;
+      border:1px solid var(--border); background: var(--btn);
+      color: var(--text); padding: 8px 10px; border-radius: 10px;
+      cursor:pointer; font-weight:600;
+    }
+    .copy:hover { background: var(--btn2); }
+    .note { margin-top: 10px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Mac Onboarding – Copy/Paste Commands</h1>
+    <p>Use the Copy buttons to copy each command block to your clipboard.</p>
+
+    <div class="card">
+      <h2>Enable Touch ID for sudo commands (via sed)</h2>
+      <div class="codebox">
+        <button class="copy" data-copy-target="cmd-touchid">Copy</button>
+        <pre><code id="cmd-touchid">sed "s/^\#auth/auth/" /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local</code></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Run onboarding script from USB</h2>
+      <div class="codebox">
+        <button class="copy" data-copy-target="cmd-onboard">Copy</button>
+        <pre><code id="cmd-onboard">cd /Volumes/ThinkStick/LaptopOnboarding/Mac
+
+sudo zsh mac_onboard.sh</code></pre>
+      </div>
+      <div class="note">This block includes both commands; run them in order.</div>
+    </div>
+  </div>
+
+  <script>
+    async function copyFromCode(id) {
+      const el = document.getElementById(id);
+      const text = el ? el.textContent : "";
+      await navigator.clipboard.writeText(text);
+    }
+
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button.copy");
+      if (!btn) return;
+
+      const targetId = btn.getAttribute("data-copy-target");
+      try {
+        await copyFromCode(targetId);
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1100);
+      } catch (err) {
+        alert("Copy failed. Try selecting the text and copying manually.");
+      }
+    });
+  </script>
+</body>
+</html>
